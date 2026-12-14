@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Barbara y Lorenzo//Matrimonio//ES
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:matrimonio-20271231@barbara-y-lorenzo
+DTSTAMP:20261214T150000Z
+DTSTART:20271231T210000Z
+DTEND:20280101T080000Z
+SUMMARY:Matrimonio Bárbara & Lorenzo
+DESCRIPTION:Ceremonia 18:00 en Capilla San Francisco de Asís\, Los Lleuques. Fiesta desde 19:30 en Valle Las Trancas: https://www.google.com/maps/search/?api=1&query=-36.9112976\,-71.4920014 · Invitación: https://barbaracalderonr.github.io/barbara-y-lorenzo/
+LOCATION:Capilla San Francisco de Asís\, Los Lleuques\, Pinto\, Chile
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Matrimonio Bárbara & Lorenzo
+TRIGGER:-P7D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Matrimonio Bárbara & Lorenzo
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR
