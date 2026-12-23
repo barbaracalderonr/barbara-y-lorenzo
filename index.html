@@ -32,7 +32,7 @@ html,body{overflow:hidden;height:100%}
 #app>div>section[data-pg]{display:flex!important}#app>div>section:first-of-type[data-pg]{display:block!important}
 #app>div>section[data-pg=top]{z-index:3;box-shadow:0 0 40px rgba(46,42,38,.28)}#app>div>section[data-pg=cur]{z-index:2}#app>div>section[data-pg=under]{z-index:1}
 @keyframes pageIn{from{opacity:0;transform:perspective(900px) rotateY(-70deg)}to{opacity:1;transform:none}}@keyframes ring{0%{box-shadow:0 0 0 0 rgba(176,86,63,.55)}70%{box-shadow:0 0 0 16px rgba(176,86,63,0)}100%{box-shadow:0 0 0 0 rgba(176,86,63,0)}}@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-[data-send]{animation:beat 2.2s ease-in-out infinite}#pgnav [data-go="1"]:not(:disabled){animation:ring 2s ease-out infinite}
+[data-send]{animation:beat 2.2s ease-in-out infinite}#pgnav:not([data-wait]) [data-go="1"]:not(:disabled){animation:ring 2s ease-out infinite}
 @keyframes cardIn{from{opacity:0;transform:translateY(-50%) scale(.85)}to{opacity:1;transform:translateY(-50%) scale(1)}}@keyframes fadeIn{from{opacity:0}to{opacity:1}}
 #pgnav{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));z-index:6;display:flex;align-items:center;justify-content:center;gap:14px;pointer-events:none}
 #pgnav button{pointer-events:auto;width:40px;height:40px;border-radius:50%;border:1px solid #b0563f;background:rgba(243,237,226,.9);color:#4e5a3a;font:20px/1 'Cormorant Garamond',serif;cursor:pointer}
@@ -267,7 +267,17 @@ showHave: on('have'), showNeed: on('need') };
     nav.querySelector('[data-go="-1"]').disabled = cur === 0;
     nav.querySelector('[data-go="1"]').disabled = cur === ps.length - 1;
   };
-  const show = (i) => { pages().forEach((p, k) => { if (k === i) p.setAttribute('data-pg', 'cur'); else p.removeAttribute('data-pg'); }); cur = i; paint(); };
+  const seenMap = { cer: false, fie: false };
+  const checkSeen = () => {
+    const p = pages()[cur]; if (!p) return;
+    let wait = false;
+    if (p.querySelector('[aria-label="la capilla"]')) wait = !(seenMap.cer && seenMap.fie) || !!p.querySelector('[aria-label="cerrar"]');
+    else if (p.scrollHeight > p.clientHeight + 12 && p.scrollTop + p.clientHeight < p.scrollHeight - 12) wait = true;
+    if (wait) nav.setAttribute('data-wait', ''); else nav.removeAttribute('data-wait');
+  };
+  app.addEventListener('scroll', checkSeen, true);
+  app.addEventListener('click', (e) => { if (e.target.closest('[aria-label="la capilla"]')) seenMap.cer = true; if (e.target.closest('[aria-label="el refugio"]')) seenMap.fie = true; setTimeout(checkSeen, 50); });
+  const show = (i) => { pages().forEach((p, k) => { if (k === i) p.setAttribute('data-pg', 'cur'); else p.removeAttribute('data-pg'); }); cur = i; paint(); checkSeen(); };
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const go = (to) => {
     const ps = pages();
@@ -281,7 +291,7 @@ showHave: on('have'), showNeed: on('need') };
     const k = [{ transform: 'rotateY(0deg)', filter: 'brightness(1)' }, { transform: 'rotateY(-100deg)', filter: 'brightness(.8)' }];
     const an = turning.animate(fwd ? k : k.slice().reverse(), { duration: 950, easing: 'cubic-bezier(.35,.05,.3,1)' });
     an.onfinish = () => { busy = false; show(to); };
-    cur = to; paint();
+    cur = to; paint(); nav.setAttribute('data-wait', '');
   };
   nav.addEventListener('click', (e) => { const g = e.target.closest('[data-go]'); if (g) go(cur + +g.dataset.go); const d = e.target.closest('[data-to]'); if (d) go(+d.dataset.to); });
   addEventListener('keydown', (e) => { if (!document.getElementById('sobre').classList.contains('out') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'ArrowRight' || e.key === 'PageDown') go(cur + 1); if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(cur - 1); });
